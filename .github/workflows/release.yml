@@ -134,6 +134,7 @@ jobs:
         run: npm ci
 
       - name: Prepare Tauri tools
+        if: matrix.platform != 'windows-x86_64'
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/prepare-tauri-tools.mjs
