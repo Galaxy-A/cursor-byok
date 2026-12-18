@@ -59,7 +59,7 @@ async fn inject_if_missing_at(path: &Path) -> Result<()> {
         .await?;
     if account.is_some_and(|row| {
         row.try_get::<String, _>("value")
-            .is_ok_and(|value| !value.trim().is_empty() && value != token)
+            .is_ok_and(|value| !value.trim().is_empty() && !is_local_cursor_token(&value))
     }) {
         return Ok(());
     }
@@ -97,7 +97,23 @@ pub(crate) fn is_local_cursor_authorization(authorization: &str) -> bool {
 }
 
 fn is_local_cursor_token(token: &str) -> bool {
-    local_token().is_ok_and(|local| local == token)
+    let mut parts = token.split('.');
+    let (Some(header), Some(payload), Some(signature), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return false;
+    };
+    if header.is_empty() || !matches!(signature, SUBJECT | "fake-local-state-token") {
+        return false;
+    }
+    URL_SAFE_NO_PAD
+        .decode(payload.trim_end_matches('='))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .is_some_and(|claims| {
+            claims.get("iss").and_then(|value| value.as_str()) == Some("cursor-client")
+                && claims.get("email").and_then(|value| value.as_str()) == Some(EMAIL)
+        })
 }
 
 pub(super) fn local_token() -> Result<String> {

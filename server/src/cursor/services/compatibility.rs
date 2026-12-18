@@ -29,6 +29,20 @@ pub async fn effective_user_plugins(
     route(&proxy, request, EmptyResponse {}).await
 }
 
+pub async fn managed_skills(
+    Extension(proxy): Extension<CursorProxy>,
+    request: Request<Body>,
+) -> Result<Response<Body>> {
+    route(&proxy, request, EmptyResponse {}).await
+}
+
+pub async fn team_admin_settings(
+    Extension(proxy): Extension<CursorProxy>,
+    request: Request<Body>,
+) -> Result<Response<Body>> {
+    route(&proxy, request, EmptyResponse {}).await
+}
+
 pub async fn user_privacy_mode(
     Extension(proxy): Extension<CursorProxy>,
     request: Request<Body>,

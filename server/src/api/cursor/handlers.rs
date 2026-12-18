@@ -57,6 +57,18 @@ fn router_with_proxy(
             post(compatibility::effective_user_plugins),
         )
         .route(
+            "/aiserver.v1.DashboardService/GetManagedSkills",
+            post(compatibility::managed_skills),
+        )
+        .route(
+            "/aiserver.v1.DashboardService/GetTeamAdminSettings",
+            post(compatibility::team_admin_settings),
+        )
+        .route(
+            "/aiserver.v1.DashboardService/GetTeamAdminSettingsOrEmptyIfNotInTeam",
+            post(compatibility::team_admin_settings),
+        )
+        .route(
             "/aiserver.v1.DashboardService/GetUserPrivacyMode",
             post(compatibility::user_privacy_mode),
         )
